@@ -156,19 +156,17 @@ loses its list (the house closes) is published with `partial = true` and the row
 
 ## Disenchant valuation
 
-Tables are in `AuctionSuite_Disenchant/Tables.lua`, with sources: Warcraft Wiki's "Disenchanting
-tables", wow-professions.com's Forever disenchanting guide, and AHledger's own brackets.
-Forever's results follow required level, so the bracket is chosen at required level + 5 (the item
-level a vanilla green of that requirement has); items with no level requirement use their item
-level. The item levels below are those bracket levels.
+Tables are in `AuctionSuite_Disenchant/Tables.lua`, built from Wowhead's WoW Forever
+"Disenchanted from" data (real disenchants of every dust, essence, shard and crystal). Results
+follow **item level**; required level + 5 is used only when the item level isn't known.
 
-- **Uncommon armor:** dust 75% (80% at item level 5-15), essence 20% (15% at 21-25), shard 5%
+- **Uncommon armor:** dust 75% (80% at item level 1-15), essence 20% (15% at 21-25), shard 5%
   (10% at 21-25, none below 16).
-- **Uncommon weapons:** dust 20% (15% at 21-25, 22% from 51), essence 75% (80% at 5-15), shard
-  5% (3% from 51).
+- **Uncommon weapons:** dust 20% (15% at 21-25, 22% from 51), essence 75% (80% at 1-15), shard
+  5% (3% from 51). Item level 21-30 weapons give Greater Magic Essence, not Astral.
 - **Rare:** one shard of the level; from item level 56, a 0.5% Nexus Crystal.
 - **Epic:** 2-4 Small Radiant (40-45), 2-4 Large Radiant (46-50), 2-4 Small Brilliant (51-55),
-  1 Nexus (56-60), 1-2 Nexus (61+).
+  1 Nexus (56-60), 1-2 Nexus 85% or 2-4 Large Brilliant 15% (61+).
 - **Material value:** `min(AHledger median, lowest listed now)`. Lesser and greater essences are
   each worth at least a third (or three times) the other, since they convert.
 - **Value** = what one disenchant most likely gives: the most likely material at its lowest

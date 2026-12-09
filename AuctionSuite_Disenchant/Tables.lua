@@ -1,15 +1,16 @@
--- AuctionSuite_Disenchant: disenchanting tables for World of Warcraft: Forever (vanilla rules).
+-- AuctionSuite_Disenchant: disenchanting tables for World of Warcraft: Forever.
 --
--- Sources (checked November 2026):
---   * Warcraft Wiki, "Disenchanting tables" (warcraft.wiki.gg/wiki/Disenchanting_tables): uncommon
---     armor and weapon brackets by item level with chances and quantities, rare and epic results.
---   * wow-professions.com, "WoW Forever Disenchanting Guide": the same tiers keyed by required level
---     (item level - 5 for greens), the 75/20 armor and 20/75 weapon split, rare 100% shard with a
---     ~0.5% Nexus Crystal, epics 100% shard (level 50 and under) or crystal; any Enchanting skill can
---     disenchant anything on Forever.
---   * AHledger 0.15.0's own estimate (Options.lua), which uses the same brackets.
--- Brackets are by item level, the game's actual key; required level + 5 is the fallback when an
--- item's level is not known yet.
+-- Source (checked December 2026): Wowhead's WoW Forever database, the "Disenchanted from" data
+-- of every dust, essence, shard and Nexus Crystal (wowhead.com/forever/item=<id>), which records
+-- real disenchants: how often each item gave each material and in what quantities. Grouped by
+-- item level it matches the vanilla item-level tables (Warcraft Wiki, "Disenchanting tables"),
+-- with these Forever differences:
+--   * Item level picks the bracket, not required level (wow-professions.com's Forever guide says
+--     required level; the data says otherwise).
+--   * Green weapons of item level 21-30 give Greater Magic Essence, not Astral essences.
+--   * Epics of item level 61+ give a Nexus Crystal (1-2) about 85% of the time and 2-4 Large
+--     Brilliant Shards the rest.
+-- Any Enchanting skill can disenchant anything on Forever.
 local _, ns = ...
 
 local T = {}
@@ -53,12 +54,13 @@ T.ESSENCE_PAIRS = {
 
 -- Uncommon (green) brackets --------------------------------------------------------------------
 -- from item level, dust { id, min, max }, essence { id, min, max }, shard id or nil,
--- armor chances { dust, essence, shard }, weapon chances { dust, essence, shard }
+-- armor chances { dust, essence, shard }, weapon chances { dust, essence, shard },
+-- and the weapon essence when weapons give a different one
 local UNCOMMON = {
-    { 5,  { STRANGE, 1, 2 },  { LMAGIC, 1, 2 },   nil,        { 0.80, 0.20, 0 },    { 0.20, 0.80, 0 } },
+    { 1,  { STRANGE, 1, 2 },  { LMAGIC, 1, 2 },   nil,        { 0.80, 0.20, 0 },    { 0.20, 0.80, 0 } },
     { 16, { STRANGE, 2, 3 },  { GMAGIC, 1, 2 },   SGLIMMER,   { 0.75, 0.20, 0.05 }, { 0.20, 0.75, 0.05 } },
-    { 21, { STRANGE, 4, 6 },  { LASTRAL, 1, 2 },  SGLIMMER,   { 0.75, 0.15, 0.10 }, { 0.15, 0.75, 0.10 } },
-    { 26, { SOUL, 1, 2 },     { GASTRAL, 1, 2 },  LGLIMMER,   { 0.75, 0.20, 0.05 }, { 0.20, 0.75, 0.05 } },
+    { 21, { STRANGE, 4, 6 },  { LASTRAL, 1, 2 },  SGLIMMER,   { 0.75, 0.15, 0.10 }, { 0.15, 0.75, 0.10 }, { GMAGIC, 1, 2 } },
+    { 26, { SOUL, 1, 2 },     { GASTRAL, 1, 2 },  LGLIMMER,   { 0.75, 0.20, 0.05 }, { 0.20, 0.75, 0.05 }, { GMAGIC, 1, 2 } },
     { 31, { SOUL, 2, 5 },     { LMYSTIC, 1, 2 },  SGLOW,      { 0.75, 0.20, 0.05 }, { 0.20, 0.75, 0.05 } },
     { 36, { VISION, 1, 2 },   { GMYSTIC, 1, 2 },  LGLOW,      { 0.75, 0.20, 0.05 }, { 0.20, 0.75, 0.05 } },
     { 41, { VISION, 2, 5 },   { LNETHER, 1, 2 },  SRADIANT,   { 0.75, 0.20, 0.05 }, { 0.20, 0.75, 0.05 } },
@@ -74,11 +76,12 @@ local RARE = {
     { 46, LRADIANT }, { 51, SBRILLIANT }, { 56, LBRILLIANT },
 }
 
--- Epic (purple): from item level, id, min, max. Below 40 the tables list nothing (vanilla has
+-- Epic (purple): from item level, id, min, max, then optionally a second result: id, min, max,
+-- chance. Below 40 the tables list nothing (vanilla has
 -- almost no such epics); the rare shard of that level is used, one each, as the nearest guess.
 local EPIC = {
     { 40, SRADIANT, 2, 4 }, { 46, LRADIANT, 2, 4 }, { 51, SBRILLIANT, 2, 4 },
-    { 56, NEXUS, 1, 1 }, { 61, NEXUS, 1, 2 },
+    { 56, NEXUS, 1, 1 }, { 61, NEXUS, 1, 2, LBRILLIANT, 2, 4, 0.15 },
 }
 
 local function Bracket(list, ilvl)
@@ -95,12 +98,12 @@ end
 function T.Yield(quality, ilvl, weapon)
     if not quality or not ilvl or ilvl < 1 then return nil end
     if quality == 2 then
-        if ilvl < 5 then return nil end
         local b = Bracket(UNCOMMON, ilvl)
         local chances = weapon and b[6] or b[5]
+        local essence = (weapon and b[7]) or b[3]
         local out = {
             { b[2][1], b[2][2], b[2][3], chances[1] },
-            { b[3][1], b[3][2], b[3][3], chances[2] },
+            { essence[1], essence[2], essence[3], chances[2] },
         }
         if b[4] and chances[3] > 0 then out[#out + 1] = { b[4], 1, 1, chances[3] } end
         return out
@@ -112,6 +115,7 @@ function T.Yield(quality, ilvl, weapon)
         return { { b[2], 1, 1, 1 } }
     elseif quality == 4 then
         local b = Bracket(EPIC, ilvl)
+        if b and b[5] then return { { b[2], b[3], b[4], 1 - b[8] }, { b[5], b[6], b[7], b[8] } } end
         if b then return { { b[2], b[3], b[4], 1 } } end
         local r = Bracket(RARE, ilvl)
         local out = { { r[2], 1, 1, 1 } }

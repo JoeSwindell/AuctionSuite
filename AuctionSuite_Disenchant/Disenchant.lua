@@ -57,12 +57,12 @@ local function ItemInfo(itemID, row)
         return nil -- not cached yet; asked for it
     end
     quality = quality or row.quality
-    -- Forever's disenchant results follow the item's required level, not its item level
-    -- (wow-professions.com Forever guide). The tables are bracketed by item level, where
-    -- required level + 5 lines up with the bracket, so the required level picks the bracket.
-    -- Only items with no level requirement fall back to their item level.
+    -- Disenchant results follow the item level. Wowhead's WoW Forever disenchant data groups
+    -- cleanly by item level while required levels spread widely (Lesser Astral Essence comes
+    -- from item level 21-25 gear needing level 1 to 24), so the wow-professions.com guide's
+    -- "required level" key is wrong. Required level + 5 is only a fallback with no item level.
     local req = (minLevel and minLevel > 0) and minLevel or nil
-    if req then ilvl = req + 5 elseif not ilvl or ilvl < 1 then ilvl = nil end
+    if not ilvl or ilvl < 1 then ilvl = req and (req + 5) or nil end
     local inst = AS.Data.Instant(itemID)
     if not ilvl or not T.CanDisenchant(inst.classID, inst.subClassID, inst.equipLoc, quality) then
         itemCache[itemID] = false

@@ -1,3 +1,16 @@
+# AuctionSuite 0.2.5
+
+## Disenchant page
+- **Fixed: wrong disenchant materials for many items.** Results are now chosen by item level, which
+  is what the game uses. They were chosen by required level, so gear whose required level is low
+  for its item level was valued as the wrong dust or essence. Checked against Wowhead's WoW
+  Forever disenchant data.
+- Green weapons of item level 21-30 now give Greater Magic Essence (Forever's actual result)
+  instead of Lesser or Greater Astral Essence.
+- Epics of item level 61 and up can give 2-4 Large Brilliant Shards (about 15%) instead of a
+  Nexus Crystal; the average value (`/asd average`) includes it.
+- Green items below item level 5 are valued too (Strange Dust or Lesser Magic Essence).
+
 # AuctionSuite 0.2.4
 
 - Release notes on CurseForge and GitHub now show only the newest version's changes instead of
