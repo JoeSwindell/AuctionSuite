@@ -2,7 +2,10 @@
 
 **Auction house tools for World of Warcraft: Forever, in one window, built on AHledger's prices.**
 
-> **New release:** AuctionSuite is young, so please report anything odd in the comments. If the
+> **0.2.5:** Disenchant Deals now values gear by item level, matching Forever's actual
+> disenchant results. Earlier versions could show the wrong dust or essence for some items.
+>
+> AuctionSuite is young, so please report anything odd in the comments. If the
 > game ever blocks a purchase through AuctionSuite's **Buy** button, buy the item in Blizzard's
 > Buy tab instead and let us know.
 
@@ -20,6 +23,9 @@ Gear on the auction house that's worth more as enchanting materials than it cost
 
 - Every green, blue and epic weapon or armor piece with a buyout is valued against current
   prices for dusts, essences, shards and Nexus Crystals.
+- **Forever's real disenchant results:** materials are picked by item level, from Wowhead's WoW
+  Forever disenchant data, including Forever's quirks (item level 21-30 green weapons give
+  Greater Magic Essence).
 - Listings below their disenchant value are shown best profit first: item, buyout, value and
   profit. The value is what one disenchant most likely gives you, at the lowest quantity (75%
   Vision Dust ×2-5 counts as 2 Vision Dust). `/asd average` switches to the average over many
